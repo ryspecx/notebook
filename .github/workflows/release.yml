@@ -22,6 +22,11 @@ jobs:
     name: 构建前端
     runs-on: ubuntu-latest
     steps:
+      - name: 初始化 SHA-256 Git 仓库
+        run: |
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+
       - name: 检出代码
         uses: actions/checkout@v4
         with:
@@ -59,6 +64,11 @@ jobs:
         goos: [linux, darwin, windows]
         goarch: [amd64, arm64]
     steps:
+      - name: 初始化 SHA-256 Git 仓库
+        run: |
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+
       - name: 检出代码
         uses: actions/checkout@v4
         with:
