@@ -30,5 +30,18 @@ go.work.sum
 .env
 
 # Editor/IDE
-# .idea/
-# .vscode/
+.idea/
+.vscode/
+.DS_Store
+
+# Project files
+PROJECT.md
+PROMPT.md
+
+# Other files
+dist
+/notebook
+/notebook.exe
+/bin/
+*.log
+*.db
