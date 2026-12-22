@@ -25,7 +25,7 @@ const (
 const (
 	InitAdminUsername    = "admin"
 	InitAdminPassword    = "admin123"
-	InitAdminDisplayName = "Robin"
+	InitAdminDisplayName = "初始用户"
 )
 
 // Config 应用运行配置。

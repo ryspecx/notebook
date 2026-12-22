@@ -329,6 +329,16 @@ export function Sidebar({
             <span>ryspecx/notebook</span>
             <ExternalLinkIcon size={11} />
           </a>
+          <a
+            className="sidebar__repo"
+            href="https://github.com/ryspecx/spm"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <BookIcon size={12} />
+            <span>ryspecx/spm</span>
+            <ExternalLinkIcon size={11} />
+          </a>
         </div>
       </div>
     </aside>

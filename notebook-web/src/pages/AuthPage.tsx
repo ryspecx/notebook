@@ -3,7 +3,7 @@ import type { SubmitEvent } from 'react';
 import { api, errorMessage } from '../api';
 import { BookIcon, ChevronDownIcon, ExternalLinkIcon } from '../components/Icons';
 import { useAuth } from '../context/authContext';
-import type { LoginUser } from '../types';
+import type { LoginUser, Meta } from '../types';
 import { initialOf } from '../utils/format';
 
 /** 认证模式。 */
@@ -19,9 +19,27 @@ export function AuthPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [users, setUsers] = useState<LoginUser[]>([]);
+  const [meta, setMeta] = useState<Meta | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const passwordRef = useRef<HTMLInputElement>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .meta()
+      .then((data) => {
+        if (active) {
+          setMeta(data);
+        }
+      })
+      .catch(() => {
+        // 元信息加载失败时页脚保持为空，不影响登录。
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (mode !== 'login') {
@@ -127,7 +145,7 @@ export function AuthPage() {
             </li>
             <li>
               <span className="auth__fact-index">03</span>
-              数据存于本地 SQLite
+              数据存于本地 SQLite (未加密)
             </li>
           </ul>
         </div>
@@ -135,13 +153,17 @@ export function AuthPage() {
         <div className="auth__hero-footer">
           <div className="auth__stamp" aria-hidden="true">
             <BookIcon size={16} />
-            <span>私人物记</span>
+            <span>私人笔记</span>
           </div>
           <div className="auth__meta">
-            <span>v0.0.1</span>
-            <span>Robin.Young</span>
+            {meta && <span>{meta.version}</span>}
+            {meta && <span>{meta.author}</span>}
             <a href="https://github.com/ryspecx/notebook" target="_blank" rel="noreferrer">
               ryspecx/notebook
+              <ExternalLinkIcon size={11} />
+            </a>
+            <a href="https://github.com/ryspecx/spm" target="_blank" rel="noreferrer">
+              ryspecx/spm
               <ExternalLinkIcon size={11} />
             </a>
           </div>

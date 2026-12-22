@@ -2,7 +2,6 @@
 # 提供依赖安装、前端构建、后端构建、测试与多平台打包等常用操作。
 
 APP        := notebook
-VERSION    := v0.0.1
 GO         ?= go
 NPM        ?= npm
 WEB_DIR    := notebook-web
@@ -17,7 +16,7 @@ PLATFORMS  := linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 wi
 all: build
 
 help:
-	@echo "Notebook $(VERSION) 常用命令："
+	@echo "Notebook 常用命令："
 	@echo "  make deps       安装前后端依赖"
 	@echo "  make build      构建前端并编译后端二进制（含静态资源）"
 	@echo "  make run        构建并启动服务"
