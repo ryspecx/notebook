@@ -708,8 +708,7 @@ kbd {
   background: var(--rail);
   color: var(--rail-ink);
   border-right: 1px solid var(--rail-line);
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow: hidden;
   z-index: 30;
 }
 
@@ -753,12 +752,18 @@ kbd {
   color: var(--rail-muted);
 }
 
+/* 分类与标签增多时仅在导航区域内滚动，避免内容压到下方的操作区 */
 .sidebar__nav {
   display: flex;
   flex-direction: column;
   gap: 24px;
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin-right: -4px;
+  padding-right: 4px;
+  overscroll-behavior: contain;
 }
 
 .sidebar__section {
@@ -1037,6 +1042,7 @@ kbd {
 
 .sidebar__footer {
   margin-top: auto;
+  flex: none;
   padding-top: 16px;
   border-top: 1px solid var(--rail-line);
   display: flex;
@@ -1881,6 +1887,52 @@ kbd {
   padding: 0;
   color: inherit;
   font-size: inherit;
+}
+
+/* 深色代码块内提高选中内容的对比度 */
+.markdown-body pre::selection,
+.markdown-body pre *::selection {
+  background: rgba(111, 167, 147, 0.52);
+  color: #ffffff;
+}
+
+/* 代码块容器与复制按钮，按钮不随代码横向滚动 */
+.markdown-code {
+  position: relative;
+  margin: 0 0 1.2em;
+}
+
+.markdown-code pre {
+  margin: 0;
+}
+
+.markdown-code__copy {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  padding: 3px 9px;
+  border: 1px solid rgba(233, 239, 233, 0.22);
+  border-radius: 5px;
+  background: rgba(17, 24, 21, 0.82);
+  color: rgba(233, 239, 233, 0.72);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.6;
+  opacity: 0.55;
+  transition: opacity 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.markdown-code:hover .markdown-code__copy,
+.markdown-code__copy:focus-visible {
+  opacity: 1;
+  color: #f2f7f3;
+  border-color: rgba(111, 167, 147, 0.7);
+}
+
+.markdown-code__copy.is-done {
+  opacity: 1;
+  color: #cfe6da;
+  border-color: rgba(111, 167, 147, 0.7);
 }
 
 /* ---------------- 代码高亮 · 墨绿主题 ---------------- */
