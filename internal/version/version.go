@@ -3,7 +3,7 @@ package version
 
 const (
 	// Version 当前应用版本号。
-	Version = "v0.0.1"
+	Version = "v0.0.2"
 	// Author 应用作者。
 	Author = "Robin.Young"
 	// Repository 开源仓库地址。
