@@ -162,6 +162,30 @@ func (s *Store) GetUserByID(ctx context.Context, id int64) (model.User, error) {
 	return user, nil
 }
 
+// ListUsers 查询全部用户，按用户名排序。
+func (s *Store) ListUsers(ctx context.Context) ([]model.User, error) {
+	rows, err := s.db.QueryContext(ctx,
+		`SELECT id, username, display_name, created_at FROM users ORDER BY username COLLATE NOCASE`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	users := make([]model.User, 0)
+	for rows.Next() {
+		var (
+			u  model.User
+			ms int64
+		)
+		if err := rows.Scan(&u.ID, &u.Username, &u.DisplayName, &ms); err != nil {
+			return nil, err
+		}
+		u.CreatedAt = fromMillis(ms)
+		users = append(users, u)
+	}
+	return users, rows.Err()
+}
+
 // CreateSession 保存登录会话。
 func (s *Store) CreateSession(ctx context.Context, session model.Session) error {
 	_, err := s.db.ExecContext(ctx,

@@ -212,6 +212,27 @@ export function WorkspacePage() {
     [notify, refreshNotes, reloadLibrary],
   );
 
+  const handleExport = useCallback(async () => {
+    try {
+      const result = await api.exportNotes();
+      notify(`已导出 ${result.count} 篇笔记到 ${result.dir}`);
+    } catch (err) {
+      notifyError(errorMessage(err));
+    }
+  }, [notify, notifyError]);
+
+  const handleImport = useCallback(async () => {
+    try {
+      const result = await api.importNotes();
+      await reloadLibrary();
+      refreshNotes();
+      const skipped = result.skipped > 0 ? `，跳过 ${result.skipped} 项` : '';
+      notify(`已导入 ${result.imported} 篇笔记${skipped}`);
+    } catch (err) {
+      notifyError(errorMessage(err));
+    }
+  }, [notify, notifyError, reloadLibrary, refreshNotes]);
+
   const requestCloseEditor = (dirty: boolean) => {
     if (!dirty) {
       setSelection({ kind: 'empty' });
@@ -294,6 +315,8 @@ export function WorkspacePage() {
         onCreateTag={handleCreateTag}
         onDeleteCategory={requestDeleteCategory}
         onDeleteTag={requestDeleteTag}
+        onExport={handleExport}
+        onImport={handleImport}
         onLogout={() => void logout()}
         onClose={() => setSidebarOpen(false)}
       />

@@ -38,10 +38,11 @@ web:
 	cd $(WEB_DIR) && $(NPM) run build
 
 build: web
-	$(GO) build -trimpath -ldflags "$(LDFLAGS)" -o $(APP) $(ENTRY)
+	@mkdir -p $(BIN_DIR)
+	$(GO) build -trimpath -ldflags "$(LDFLAGS)" -o $(BIN_DIR)/$(APP) $(ENTRY)
 
 run: build
-	./$(APP)
+	cd $(BIN_DIR) && ./$(APP)
 
 dev:
 	$(GO) run $(ENTRY)

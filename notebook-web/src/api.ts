@@ -1,4 +1,15 @@
-import type { Category, Meta, Note, NotePayload, NoteQuery, Tag, User } from './types';
+import type {
+  Category,
+  ExportResult,
+  ImportResult,
+  LoginUser,
+  Meta,
+  Note,
+  NotePayload,
+  NoteQuery,
+  Tag,
+  User,
+} from './types';
 
 /** 接口请求错误，携带 HTTP 状态码。 */
 export class ApiError extends Error {
@@ -67,6 +78,7 @@ export const api = {
   meta: () => request<Meta>('/meta'),
 
   me: () => request<User>('/auth/me'),
+  users: () => request<LoginUser[]>('/auth/users'),
   login: (username: string, password: string) =>
     request<User>('/auth/login', {
       method: 'POST',
@@ -97,6 +109,9 @@ export const api = {
   updateNote: (id: number, payload: NotePayload) =>
     request<Note>(`/notes/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   deleteNote: (id: number) => request<{ ok: boolean }>(`/notes/${id}`, { method: 'DELETE' }),
+
+  exportNotes: () => request<ExportResult>('/notes/export', { method: 'POST' }),
+  importNotes: () => request<ImportResult>('/notes/import', { method: 'POST' }),
 };
 
 /** 提取错误对象中的可读提示。 */

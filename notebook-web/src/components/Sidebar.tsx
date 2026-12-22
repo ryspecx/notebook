@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { errorMessage } from '../api';
 import type { Category, Meta, Tag, User } from '../types';
 import { initialOf } from '../utils/format';
 import {
   BookIcon,
   CloseIcon,
+  ExportIcon,
   ExternalLinkIcon,
   FolderIcon,
+  ImportIcon,
   LogOutIcon,
   NoteIcon,
   PlusIcon,
@@ -29,6 +31,8 @@ interface SidebarProps {
   onCreateTag: (name: string) => Promise<void>;
   onDeleteCategory: (category: Category) => void;
   onDeleteTag: (tag: Tag) => void;
+  onExport: () => Promise<void>;
+  onImport: () => Promise<void>;
   onLogout: () => void;
   onClose: () => void;
 }
@@ -50,6 +54,8 @@ export function Sidebar({
   onCreateTag,
   onDeleteCategory,
   onDeleteTag,
+  onExport,
+  onImport,
   onLogout,
   onClose,
 }: SidebarProps) {
@@ -57,6 +63,7 @@ export function Sidebar({
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [transferring, setTransferring] = useState<'export' | 'import' | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -77,7 +84,7 @@ export function Sidebar({
     setError('');
   };
 
-  const submitAdd = async (event: FormEvent) => {
+  const submitAdd = async (event: SubmitEvent) => {
     event.preventDefault();
     const value = name.trim();
     if (!value || !addKind) {
@@ -124,6 +131,15 @@ export function Sidebar({
         {error && <p className="sidebar__add-error">{error}</p>}
       </form>
     );
+  };
+
+  const runTransfer = async (kind: 'export' | 'import') => {
+    setTransferring(kind);
+    try {
+      await (kind === 'export' ? onExport() : onImport());
+    } finally {
+      setTransferring(null);
+    }
   };
 
   const uncategorizedCount = categories.find((item) => item.id === 0)?.noteCount ?? 0;
@@ -272,6 +288,29 @@ export function Sidebar({
             aria-label="退出登录"
           >
             <LogOutIcon size={15} />
+          </button>
+        </div>
+
+        <div className="sidebar__transfer">
+          <button
+            type="button"
+            className="sidebar__transfer-btn"
+            onClick={() => void runTransfer('export')}
+            disabled={transferring !== null}
+            title="将全部笔记导出到 export 目录"
+          >
+            <ExportIcon size={13} />
+            {transferring === 'export' ? '导出中…' : '导出'}
+          </button>
+          <button
+            type="button"
+            className="sidebar__transfer-btn"
+            onClick={() => void runTransfer('import')}
+            disabled={transferring !== null}
+            title="从 import 目录导入笔记"
+          >
+            <ImportIcon size={13} />
+            {transferring === 'import' ? '导入中…' : '导入'}
           </button>
         </div>
 

@@ -55,7 +55,14 @@ func run() error {
 	authService := service.NewAuthService(st, cfg.SessionTTL, log)
 	noteService := service.NewNoteService(st)
 	libraryService := service.NewLibraryService(st)
-	server := httpapi.NewServer(authService, noteService, libraryService, log, web.Dist())
+
+	if err := authService.EnsureUser(context.Background(),
+		config.InitAdminUsername, config.InitAdminPassword, config.InitAdminDisplayName); err != nil {
+		return fmt.Errorf("初始化默认用户失败: %w", err)
+	}
+
+	server := httpapi.NewServer(authService, noteService, libraryService, log, web.Dist(),
+		cfg.ExportDir, cfg.ImportDir)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

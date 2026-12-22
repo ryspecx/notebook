@@ -1,8 +1,10 @@
-import { useState } from 'react';
-import type { FormEvent } from 'react';
-import { errorMessage } from '../api';
-import { BookIcon, ExternalLinkIcon } from '../components/Icons';
+import { useEffect, useRef, useState } from 'react';
+import type { SubmitEvent } from 'react';
+import { api, errorMessage } from '../api';
+import { BookIcon, ChevronDownIcon, ExternalLinkIcon } from '../components/Icons';
 import { useAuth } from '../context/authContext';
+import type { LoginUser } from '../types';
+import { initialOf } from '../utils/format';
 
 /** 认证模式。 */
 type Mode = 'login' | 'register';
@@ -16,13 +18,66 @@ export function AuthPage() {
   const [displayName, setDisplayName] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [users, setUsers] = useState<LoginUser[]>([]);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const pickerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (mode !== 'login') {
+      return;
+    }
+    let active = true;
+    api
+      .users()
+      .then((list) => {
+        if (active) {
+          setUsers(list);
+        }
+      })
+      .catch(() => {
+        // 账号列表加载失败不影响手动输入登录。
+      });
+    return () => {
+      active = false;
+    };
+  }, [mode]);
+
+  useEffect(() => {
+    if (!pickerOpen) {
+      return;
+    }
+    const closeOnOutside = (event: PointerEvent) => {
+      if (!pickerRef.current?.contains(event.target as Node)) {
+        setPickerOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', closeOnOutside);
+    return () => document.removeEventListener('pointerdown', closeOnOutside);
+  }, [pickerOpen]);
 
   const switchMode = (next: Mode) => {
     setMode(next);
     setError('');
+    setPickerOpen(false);
   };
 
-  const submit = async (event: FormEvent) => {
+  const pickUser = (name: string) => {
+    setUsername(name);
+    setError('');
+    setPickerOpen(false);
+    passwordRef.current?.focus();
+  };
+
+  const keyword = username.trim().toLowerCase();
+  const matchedUsers = users.filter(
+    (item) =>
+      !keyword ||
+      item.username.toLowerCase().includes(keyword) ||
+      item.displayName.toLowerCase().includes(keyword),
+  );
+
+  const submit = async (event: SubmitEvent) => {
     event.preventDefault();
     setBusy(true);
     setError('');
@@ -139,21 +194,70 @@ export function AuthPage() {
                 />
               </label>
             )}
-            <label className="field">
-              <span className="field__label">用户名</span>
-              <input
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-                placeholder="3-32 位字母、数字或下划线"
-                maxLength={32}
-                autoComplete="username"
-                autoFocus
-                required
-              />
-            </label>
+            <div className="field">
+              <label className="field__label" htmlFor="auth-username">
+                用户名
+              </label>
+              <div className="field__control" ref={pickerRef}>
+                <input
+                  id="auth-username"
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') {
+                      setPickerOpen(false);
+                    }
+                  }}
+                  placeholder="3-32 位字母、数字或下划线"
+                  maxLength={32}
+                  autoComplete="username"
+                  autoFocus
+                  required
+                />
+                {mode === 'login' && users.length > 0 && (
+                  <button
+                    type="button"
+                    className="field__picker-toggle"
+                    onClick={() => setPickerOpen((open) => !open)}
+                    aria-label="选择已有账号"
+                    aria-expanded={pickerOpen}
+                    title="选择已有账号"
+                  >
+                    <ChevronDownIcon size={14} />
+                  </button>
+                )}
+                {mode === 'login' && pickerOpen && users.length > 0 && (
+                  <div className="field__picker">
+                    {matchedUsers.length === 0 ? (
+                      <p className="field__picker-empty">没有匹配的账号</p>
+                    ) : (
+                      matchedUsers.map((item) => (
+                        <button
+                          key={item.username}
+                          type="button"
+                          className="field__picker-item"
+                          onClick={() => pickUser(item.username)}
+                        >
+                          <span className="avatar avatar--sm">
+                            {initialOf(item.displayName || item.username)}
+                          </span>
+                          <span className="field__picker-names">
+                            <span className="field__picker-name">
+                              {item.displayName || item.username}
+                            </span>
+                            <span className="field__picker-handle">@{item.username}</span>
+                          </span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
             <label className="field">
               <span className="field__label">密码</span>
               <input
+                ref={passwordRef}
                 type="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}

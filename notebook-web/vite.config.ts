@@ -18,5 +18,6 @@ export default defineConfig({
     // 构建产物直接输出到后端源码中，便于 go:embed 打包。
     outDir: '../internal/web/dist',
     emptyOutDir: true,
+    chunkSizeWarningLimit: 1000,
   },
 });

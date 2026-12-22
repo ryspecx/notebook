@@ -77,6 +77,34 @@ func (s *AuthService) Register(ctx context.Context, username, password, displayN
 	return user, token, nil
 }
 
+// EnsureUser 确保指定用户存在，不存在时按给定密码创建，用于初始化默认账号。
+func (s *AuthService) EnsureUser(ctx context.Context, username, password, displayName string) error {
+	if _, err := s.store.GetUserByUsername(ctx, username); err == nil {
+		return nil
+	} else if !errors.Is(err, store.ErrNotFound) {
+		return err
+	}
+
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return fmt.Errorf("生成密码哈希失败: %w", err)
+	}
+	user, err := s.store.CreateUser(ctx, username, displayName, string(hash))
+	if errors.Is(err, store.ErrConflict) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	s.logger.Info("已初始化默认用户", "userId", user.ID, "username", user.Username, "displayName", user.DisplayName)
+	return nil
+}
+
+// ListUsers 返回全部用户，供登录页快捷选择账号。
+func (s *AuthService) ListUsers(ctx context.Context) ([]model.User, error) {
+	return s.store.ListUsers(ctx)
+}
+
 // Login 校验用户名密码并创建登录会话。
 func (s *AuthService) Login(ctx context.Context, username, password string) (model.User, string, error) {
 	username = strings.TrimSpace(username)

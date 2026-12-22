@@ -14,11 +14,13 @@ import (
 
 // Server 聚合业务服务与路由。
 type Server struct {
-	auth    *service.AuthService
-	notes   *service.NoteService
-	library *service.LibraryService
-	logger  *slog.Logger
-	assets  fs.FS
+	auth      *service.AuthService
+	notes     *service.NoteService
+	library   *service.LibraryService
+	logger    *slog.Logger
+	assets    fs.FS
+	exportDir string
+	importDir string
 }
 
 // NewServer 创建 HTTP 服务。
@@ -28,8 +30,18 @@ func NewServer(
 	library *service.LibraryService,
 	logger *slog.Logger,
 	assets fs.FS,
+	exportDir string,
+	importDir string,
 ) *Server {
-	return &Server{auth: auth, notes: notes, library: library, logger: logger, assets: assets}
+	return &Server{
+		auth:      auth,
+		notes:     notes,
+		library:   library,
+		logger:    logger,
+		assets:    assets,
+		exportDir: exportDir,
+		importDir: importDir,
+	}
 }
 
 // Handler 构建完整的路由与中间件链。
@@ -42,6 +54,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/auth/register", s.handleRegister)
 	mux.HandleFunc("POST /api/auth/login", s.handleLogin)
 	mux.HandleFunc("POST /api/auth/logout", s.handleLogout)
+	mux.HandleFunc("GET /api/auth/users", s.handleListUsers)
 	mux.HandleFunc("GET /api/auth/me", s.withUser(s.handleMe))
 
 	mux.HandleFunc("GET /api/categories", s.withUser(s.handleListCategories))
@@ -57,6 +70,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/notes/{id}", s.withUser(s.handleGetNote))
 	mux.HandleFunc("PUT /api/notes/{id}", s.withUser(s.handleUpdateNote))
 	mux.HandleFunc("DELETE /api/notes/{id}", s.withUser(s.handleDeleteNote))
+	mux.HandleFunc("POST /api/notes/export", s.withUser(s.handleExportNotes))
+	mux.HandleFunc("POST /api/notes/import", s.withUser(s.handleImportNotes))
 
 	mux.HandleFunc("/", s.handleStatic)
 

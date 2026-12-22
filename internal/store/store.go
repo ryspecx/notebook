@@ -36,6 +36,8 @@ type Store interface {
 	GetUserByUsername(ctx context.Context, username string) (model.UserWithSecret, error)
 	// GetUserByID 按主键查询用户。
 	GetUserByID(ctx context.Context, id int64) (model.User, error)
+	// ListUsers 查询全部用户，用于登录页的账号快捷选择。
+	ListUsers(ctx context.Context) ([]model.User, error)
 
 	// CreateSession 保存登录会话。
 	CreateSession(ctx context.Context, session model.Session) error

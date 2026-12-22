@@ -9,6 +9,12 @@ export interface User {
   createdAt: string;
 }
 
+/** 登录页可选账号。 */
+export interface LoginUser {
+  username: string;
+  displayName: string;
+}
+
 /** 笔记分类。 */
 export interface Category {
   id: number;
@@ -60,4 +66,17 @@ export interface NoteQuery {
   categoryId?: number | null;
   tagId?: number | null;
   q?: string;
+}
+
+/** 笔记导出结果。 */
+export interface ExportResult {
+  dir: string;
+  count: number;
+}
+
+/** 笔记导入结果。 */
+export interface ImportResult {
+  imported: number;
+  skipped: number;
+  usedManifest: boolean;
 }

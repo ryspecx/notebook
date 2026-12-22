@@ -15,6 +15,17 @@ const (
 	DefaultDataFile = "./notebook.db"
 	// DefaultLogFile 默认日志文件路径。
 	DefaultLogFile = "./notebook.log"
+	// DefaultExportDir 默认笔记导出目录。
+	DefaultExportDir = "./export"
+	// DefaultImportDir 默认笔记导入目录。
+	DefaultImportDir = "./import"
+)
+
+// 初始化管理员账号，服务启动时若不存在则自动创建。
+const (
+	InitAdminUsername    = "admin"
+	InitAdminPassword    = "admin123"
+	InitAdminDisplayName = "Robin"
 )
 
 // Config 应用运行配置。
@@ -25,6 +36,10 @@ type Config struct {
 	DataFile string
 	// LogFile 日志文件路径。
 	LogFile string
+	// ExportDir 笔记导出目录。
+	ExportDir string
+	// ImportDir 笔记导入目录。
+	ImportDir string
 	// SessionTTL 登录会话有效期。
 	SessionTTL time.Duration
 }
@@ -35,6 +50,8 @@ func Load() (Config, error) {
 		Port:       DefaultPort,
 		DataFile:   DefaultDataFile,
 		LogFile:    DefaultLogFile,
+		ExportDir:  DefaultExportDir,
+		ImportDir:  DefaultImportDir,
 		SessionTTL: 7 * 24 * time.Hour,
 	}
 

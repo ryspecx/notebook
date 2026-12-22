@@ -60,6 +60,26 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
+// loginUser 登录页可选账号信息。
+type loginUser struct {
+	Username    string `json:"username"`
+	DisplayName string `json:"displayName"`
+}
+
+// handleListUsers 返回已创建用户列表，供登录页快捷选择账号。
+func (s *Server) handleListUsers(w http.ResponseWriter, r *http.Request) {
+	users, err := s.auth.ListUsers(r.Context())
+	if err != nil {
+		s.writeServiceError(w, r, err)
+		return
+	}
+	result := make([]loginUser, 0, len(users))
+	for _, user := range users {
+		result = append(result, loginUser{Username: user.Username, DisplayName: user.DisplayName})
+	}
+	writeJSON(w, http.StatusOK, result)
+}
+
 // handleMe 返回当前登录用户。
 func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, currentUser(r.Context()))
